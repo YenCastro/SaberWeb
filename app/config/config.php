@@ -3,7 +3,23 @@
 
 
 if (session_status() === PHP_SESSION_NONE) {
+    // Cookie de sesión más segura: el JavaScript no puede leerla y no viaja en peticiones de otros sitios
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    ]);
+    ini_set('session.use_strict_mode', '1');
     session_start();
+}
+
+// Cabeceras de seguridad básicas
+if (!headers_sent()) {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
 }
 
 define('ROOT_PATH', str_replace('\\', '/', dirname(__DIR__, 2)) . '/');
@@ -85,4 +101,12 @@ function duracionLegible($segundos) {
     if ($h > 0) return $h . ' h ' . $m . ' min';
     if ($m > 0) return $m . ' min ' . $s . ' s';
     return $s . ' s';
+}
+
+// Enlace a "Sugerencias / Reportes" según quién navega
+function urlSugerencias() {
+    $rol = $_SESSION['usuario_rol'] ?? null;
+    if ($rol === 'Estudiante')    return BASE_URL . 'app/views/estudiante/reportar.php';
+    if ($rol === 'Administrador') return BASE_URL . 'app/views/admin/reportes.php';
+    return BASE_URL . 'app/views/public/login.php?error=acceso_requerido';
 }

@@ -19,34 +19,68 @@ class EstudianteController {
         require __DIR__ . '/../views/estudiante/perfil.php';
     }
 
-    // ACTUALIZAR: procesar los cambios del propio perfil
-    public function actualizarPerfil() {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $idCuenta       = $_SESSION['usuario_id'];
-            $nombreCompleto = trim($_POST['nombre_completo'] ?? '');
-            $correo         = trim($_POST['correo'] ?? '');
-            $contrasenia    = trim($_POST['contrasenia'] ?? '');
-
-            if (!empty($nombreCompleto) && !empty($correo)) {
-                $exito = $this->cuentaModel->actualizar($idCuenta, $nombreCompleto, $correo, $contrasenia ?: null);
-
-                if ($exito) {
-                    $_SESSION['usuario_nombre'] = $nombreCompleto;
-                    header("Location: EstudianteController.php?action=verPerfil&mensaje=actualizado");
-                } else {
-                    header("Location: EstudianteController.php?action=verPerfil&error=actualizacion_fallida");
-                }
-                exit();
-            }
-        }
+    // Redirige de vuelta al perfil con un código de error o de éxito
+    private function volverAlPerfil($clave, $valor) {
+        header("Location: EstudianteController.php?action=verPerfil&" . $clave . "=" . $valor);
+        exit();
     }
 
-    // ELIMINAR: el propio usuario borra su cuenta (nunca la de otro)
+    // ACTUALIZAR: procesar los cambios del propio perfil
+    public function actualizarPerfil() {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_valido()) {
+            $this->volverAlPerfil('error', 'sesion_expirada');
+        }
+
+        $idCuenta       = $_SESSION['usuario_id'];
+        $nombreCompleto = trim(strip_tags($_POST['nombre_completo'] ?? ''));
+        $correo         = trim($_POST['correo'] ?? '');
+        $contrasenia    = trim($_POST['contrasenia'] ?? '');
+        $contraActual   = $_POST['contrasenia_actual'] ?? '';
+
+        if ($nombreCompleto === '' || $correo === '') {
+            $this->volverAlPerfil('error', 'campos_vacios');
+        }
+        if (mb_strlen($nombreCompleto) > 100) {
+            $this->volverAlPerfil('error', 'nombre_largo');
+        }
+        if (!$this->cuentaModel->correoEsValido($correo)) {
+            $this->volverAlPerfil('error', 'correo_invalido');
+        }
+
+        // Para cambiar la contraseña hay que conocer la actual, y la nueva debe ser segura
+        if ($contrasenia !== '') {
+            if (!$this->cuentaModel->verificarPassword($idCuenta, $contraActual)) {
+                $this->volverAlPerfil('error', 'password_actual_incorrecta');
+            }
+            if (!$this->cuentaModel->passwordEsValida($contrasenia)) {
+                $this->volverAlPerfil('error', 'password_invalida');
+            }
+        }
+
+        $exito = $this->cuentaModel->actualizar($idCuenta, $nombreCompleto, $correo, $contrasenia !== '' ? $contrasenia : null);
+        if ($exito) {
+            $_SESSION['usuario_nombre'] = $nombreCompleto;
+            $this->volverAlPerfil('mensaje', 'actualizado');
+        }
+        $this->volverAlPerfil('error', 'actualizacion_fallida');
+    }
+
+    // ELIMINAR: el propio usuario borra su cuenta (nunca la de otro).
+    // Solo por POST, con token y confirmando con su contraseña.
     public function eliminarPerfil() {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_valido()) {
+            $this->volverAlPerfil('error', 'sesion_expirada');
+        }
         $idCuenta = $_SESSION['usuario_id'];
 
-        $this->cuentaModel->eliminar($idCuenta);
+        if (!$this->cuentaModel->verificarPassword($idCuenta, $_POST['contrasenia_confirmar'] ?? '')) {
+            $this->volverAlPerfil('error', 'password_eliminar_incorrecta');
+        }
+        if (!$this->cuentaModel->eliminar($idCuenta)) {
+            $this->volverAlPerfil('error', 'eliminar_fallido');
+        }
 
+        $_SESSION = [];
         session_destroy();
         header("Location: ../views/public/login.php?mensaje=cuenta_eliminada");
         exit();

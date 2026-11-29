@@ -29,6 +29,11 @@ try {
         </a>
     </div>
 
+    <!-- Botón del menú (solo se ve en pantallas pequeñas) -->
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Abrir o cerrar el menú" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
     <?php if ($rol === 'Administrador'): ?>
 
         <!-- NAVBAR ADMINISTRADOR -->
@@ -87,3 +92,15 @@ try {
 
     <?php endif; ?>
 </header>
+<script>
+    // Abre y cierra el menú en celulares
+    (function () {
+        var cabecera = document.querySelector('header.navbar');
+        var boton = document.getElementById('nav-toggle');
+        if (!cabecera || !boton) return;
+        boton.addEventListener('click', function () {
+            var abierto = cabecera.classList.toggle('abierto');
+            boton.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+        });
+    })();
+</script>

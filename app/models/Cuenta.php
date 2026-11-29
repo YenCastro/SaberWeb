@@ -35,8 +35,8 @@ class Cuenta {
 
             $stmt = $this->conn->prepare($query);
 
-            $nombreCompleto = htmlspecialchars(strip_tags($nombreCompleto));
-            $correo = htmlspecialchars(strip_tags($correo));
+            $nombreCompleto = trim(strip_tags($nombreCompleto));
+            $correo = trim($correo);
 
             $stmt->bindParam(":nombreCompleto", $nombreCompleto);
             $stmt->bindParam(":correo", $correo);
@@ -54,7 +54,7 @@ class Cuenta {
         $query = "SELECT * FROM " . $this->tableName . " WHERE correo = :correo LIMIT 1";
         $stmt = $this->conn->prepare($query);
 
-        $correo = htmlspecialchars(strip_tags($correo));
+        $correo = trim($correo);
         $stmt->bindParam(":correo", $correo);
         $stmt->execute();
 
@@ -102,8 +102,8 @@ class Cuenta {
     // ACTUALIZAR: modificar los datos de una cuenta
     public function actualizar($idCuenta, $nombreCompleto, $correo, $contrasenia = null) {
         try {
-            $nombreCompleto = htmlspecialchars(strip_tags($nombreCompleto));
-            $correo = htmlspecialchars(strip_tags($correo));
+            $nombreCompleto = trim(strip_tags($nombreCompleto));
+            $correo = trim($correo);
 
             if ($contrasenia) {
                 $contraseniaHash = password_hash($contrasenia, PASSWORD_BCRYPT);
@@ -141,6 +141,24 @@ class Cuenta {
             $stmt->bindParam(":idCuenta", $idCuenta);
 
             return $stmt->execute();
+        } catch (PDOException $e) {
+            return false;
+        }
+    }
+
+    // ¿El correo tiene formato válido y cabe en la columna (200)?
+    public function correoEsValido($correo) {
+        return filter_var($correo, FILTER_VALIDATE_EMAIL) !== false && mb_strlen($correo) <= 200;
+    }
+
+    // Comprueba la contraseña ACTUAL de una cuenta (para cambiar la clave o borrar la cuenta)
+    public function verificarPassword($idCuenta, $contrasenia) {
+        try {
+            $stmt = $this->conn->prepare("SELECT contrasenia FROM " . $this->tableName . " WHERE id_cuenta = :id LIMIT 1");
+            $stmt->bindValue(":id", (int)$idCuenta, PDO::PARAM_INT);
+            $stmt->execute();
+            $hash = $stmt->fetchColumn();
+            return $hash && password_verify($contrasenia, $hash);
         } catch (PDOException $e) {
             return false;
         }

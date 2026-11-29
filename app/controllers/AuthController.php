@@ -11,13 +11,30 @@ class AuthController {
         $this->cuentaModel = new Cuenta();
     }
 
+    // Límite de intentos de inicio de sesión fallidos (por sesión de navegador)
+    const MAX_INTENTOS = 5;
+    const MINUTOS_BLOQUEO = 5;
+
     public function registrar() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $nombre   = trim($_POST['nombre'] ?? '');
+            if (!csrf_valido()) {
+                header("Location: ../views/public/registro.php?error=sesion_expirada");
+                exit();
+            }
+            $nombre   = trim(strip_tags($_POST['nombre'] ?? ''));
             $email    = trim($_POST['email'] ?? '');
             $password = trim($_POST['password'] ?? '');
 
             if (!empty($nombre) && !empty($email) && !empty($password)) {
+
+                if (mb_strlen($nombre) > 100) {
+                    header("Location: ../views/public/registro.php?error=nombre_largo");
+                    exit();
+                }
+                if (!$this->cuentaModel->correoEsValido($email)) {
+                    header("Location: ../views/public/registro.php?error=correo_invalido");
+                    exit();
+                }
 
                 // Validar requisitos de la contraseña ANTES de intentar registrar
                 if (!$this->cuentaModel->passwordEsValida($password)) {
@@ -45,6 +62,16 @@ class AuthController {
     // Procesar el inicio de sesión
     public function login() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!csrf_valido()) {
+                header("Location: ../views/public/login.php?error=sesion_expirada");
+                exit();
+            }
+            // ¿Está bloqueado por demasiados intentos fallidos?
+            if (($_SESSION['login_bloqueo'] ?? 0) > time()) {
+                header("Location: ../views/public/login.php?error=demasiados_intentos");
+                exit();
+            }
+
             $email    = trim($_POST['email'] ?? '');
             $password = trim($_POST['password'] ?? '');
 
@@ -52,6 +79,10 @@ class AuthController {
                 $usuario = $this->cuentaModel->login($email, $password);
 
                 if ($usuario) {
+                    // Nuevo identificador de sesión al entrar: evita la "fijación de sesión"
+                    session_regenerate_id(true);
+                    unset($_SESSION['login_intentos'], $_SESSION['login_bloqueo']);
+
                     // Crear variables de sesión
                     $_SESSION['usuario_id']     = $usuario['id_cuenta'];
                     $_SESSION['usuario_nombre'] = $usuario['nombre_completo'];
@@ -65,6 +96,13 @@ class AuthController {
                     }
                     exit();
                 } else {
+                    // Contar el intento fallido y frenar un poco al que prueba contraseñas
+                    $_SESSION['login_intentos'] = ($_SESSION['login_intentos'] ?? 0) + 1;
+                    if ($_SESSION['login_intentos'] >= self::MAX_INTENTOS) {
+                        $_SESSION['login_bloqueo']  = time() + self::MINUTOS_BLOQUEO * 60;
+                        $_SESSION['login_intentos'] = 0;
+                    }
+                    usleep(300000);
                     header("Location: ../views/public/login.php?error=autenticacion_fallida");
                     exit();
                 }
@@ -77,6 +115,11 @@ class AuthController {
 
     // Procesar el cierre de sesión
     public function logout() {
+        $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $p = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+        }
         session_destroy();
         header("Location: ../views/public/login.php?mensaje=sesion_cerrada");
         exit();

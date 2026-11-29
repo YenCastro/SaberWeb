@@ -2,10 +2,6 @@
 // app/views/estudiante/perfil.php
 // Nota: esta vista se espera que sea cargada por EstudianteController::verPerfil(),
 // que ya valida la sesión y entrega la variable $cuenta con los datos reales de la BD.
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 require_once __DIR__ . '/../../config/config.php';
 requerirSesion('Estudiante');
 
@@ -52,9 +48,22 @@ $inicial = mb_strtoupper(mb_substr(trim($nombreActual), 0, 1));
                     </div>
                 <?php endif; ?>
 
-                <?php if (isset($_GET['error'])): ?>
+                <?php
+                $erroresPerfil = [
+                    'sesion_expirada'              => 'Tu sesión de formulario expiró. Intenta de nuevo.',
+                    'campos_vacios'                => 'El nombre y el correo son obligatorios.',
+                    'nombre_largo'                 => 'El nombre es muy largo (máximo 100 caracteres).',
+                    'correo_invalido'              => 'Escribe un correo electrónico válido.',
+                    'password_actual_incorrecta'   => 'Para cambiar tu contraseña debes escribir correctamente tu contraseña actual.',
+                    'password_invalida'            => 'La nueva contraseña debe tener mínimo 8 caracteres, una mayúscula y un número.',
+                    'actualizacion_fallida'        => 'No se pudo actualizar el perfil. Puede que ese correo ya esté en uso.',
+                    'password_eliminar_incorrecta' => 'La contraseña que escribiste para eliminar la cuenta no es correcta.',
+                    'eliminar_fallido'             => 'No se pudo eliminar la cuenta. Intenta nuevamente.',
+                ];
+                $codigoError = $_GET['error'] ?? '';
+                if ($codigoError !== '' && isset($erroresPerfil[$codigoError])): ?>
                     <div class="alert alert-error">
-                        ✕ No se pudo actualizar el perfil. Intenta nuevamente.
+                        ✕ <?php echo htmlspecialchars($erroresPerfil[$codigoError]); ?>
                     </div>
                 <?php endif; ?>
 
@@ -62,6 +71,7 @@ $inicial = mb_strtoupper(mb_substr(trim($nombreActual), 0, 1));
 
                 <!-- Formulario de Actualización (CRUD: Update) -->
                 <form action="<?php echo BASE_URL; ?>app/controllers/EstudianteController.php?action=actualizarPerfil" method="POST" class="profile-form">
+                    <?php echo csrf_campo(); ?>
 
                     <div class="form-group">
                         <label for="nombre_completo">Nombre completo</label>
@@ -75,8 +85,13 @@ $inicial = mb_strtoupper(mb_substr(trim($nombreActual), 0, 1));
 
                     <div class="form-group">
                         <label for="contrasenia">Nueva contraseña</label>
-                        <input type="password" id="contrasenia" name="contrasenia" placeholder="Dejar en blanco para no cambiarla">
-                        <span class="help-text">Solo se actualiza si escribes una nueva.</span>
+                        <input type="password" id="contrasenia" name="contrasenia" placeholder="Dejar en blanco para no cambiarla" autocomplete="new-password">
+                        <span class="help-text">Mínimo 8 caracteres, una mayúscula y un número. Solo se actualiza si escribes una nueva.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contrasenia_actual">Contraseña actual</label>
+                        <input type="password" id="contrasenia_actual" name="contrasenia_actual" placeholder="Solo si vas a cambiar la contraseña" autocomplete="current-password">
                     </div>
 
                     <button type="submit" class="btn-submit">Guardar cambios</button>
@@ -88,6 +103,11 @@ $inicial = mb_strtoupper(mb_substr(trim($nombreActual), 0, 1));
                     <p class="danger-zone-text">Se borrará tu cuenta y toda tu información de forma permanente. Esta acción no se puede deshacer.</p>
                     <form action="<?php echo BASE_URL; ?>app/controllers/EstudianteController.php?action=eliminarPerfil" method="POST"
                         onsubmit="return confirm('¿Seguro que deseas eliminar tu cuenta? Esta acción no se puede deshacer.');">
+                        <?php echo csrf_campo(); ?>
+                        <div class="form-group">
+                            <label for="contrasenia_confirmar">Escribe tu contraseña para confirmar</label>
+                            <input type="password" id="contrasenia_confirmar" name="contrasenia_confirmar" required autocomplete="current-password">
+                        </div>
                         <button type="submit" class="btn-delete">Eliminar mi cuenta definitivamente</button>
                     </form>
                 </div>

@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../config/config.php'; ?>
 <!DOCTYPE html>
 <html lang="es">
 
@@ -52,12 +53,16 @@
                             if ($_GET['error'] === 'correo_existente') echo "El correo electrónico ya se encuentra registrado.";
                             if ($_GET['error'] === 'campos_vacios') echo "Por favor completa todos los campos obligatorios.";
                             if ($_GET['error'] === 'password_invalida') echo "La contraseña debe tener mínimo 8 caracteres, una mayúscula y un número.";
+                            if ($_GET['error'] === 'correo_invalido') echo "Escribe un correo electrónico válido.";
+                            if ($_GET['error'] === 'nombre_largo') echo "El nombre es muy largo (máximo 100 caracteres).";
+                            if ($_GET['error'] === 'sesion_expirada') echo "Tu sesión expiró. Inténtalo de nuevo.";
                         ?>
                     </div>
                 <?php endif; ?>
 
                 <!-- APUNTA AL CONTROLADOR MEDIANTE POST -->
                 <form class="auth-form" action="../../controllers/AuthController.php?action=registrar" method="POST">
+                    <?php echo csrf_campo(); ?>
                     <div class="form-group">
                         <label for="nombre">Nombre Completo</label>
                         <div class="input-wrapper">
@@ -88,7 +93,7 @@
                         <label class="checkbox-container">
                             <input type="checkbox" required>
                             <span class="checkmark"></span>
-                            Acepto los <a href="#">Términos y Condiciones</a>
+                            Acepto los <a href="legal.php#terminos" target="_blank" rel="noopener">Términos y Condiciones</a>
                         </label>
                     </div>
 

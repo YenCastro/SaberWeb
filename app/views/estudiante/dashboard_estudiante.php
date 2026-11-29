@@ -27,7 +27,7 @@ requerirSesion('Estudiante');
         <div class="hero-content">
             <span class="badge">Simulacros ICFES Saber 11° y UNAL</span>
             <h1>Prepárate hoy, alcanza tu <span class="highlight-blue">mejor versión</span> mañana.</h1>
-            <p>Practica con simulacros reales, refuerza tus conocimientos y llega con confianza al examen Saber 11° y
+            <p>Practica con simulacros tipo examen, refuerza tus conocimientos y llega con confianza al examen Saber 11° y
                 UNAL.</p>
 
             <div class="hero-actions">
@@ -43,15 +43,15 @@ requerirSesion('Estudiante');
                 <div class="stat-item">
                     <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
                     <div>
-                        <strong>+50.000</strong>
-                        <p>estudiantes preparándose</p>
+                        <strong>ICFES y UNAL</strong>
+                        <p>simulacros para ambas pruebas</p>
                     </div>
                 </div>
                 <div class="stat-item">
                     <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
                     <div>
-                        <strong>+10.000</strong>
-                        <p>simulacros realizados</p>
+                        <strong>Por área</strong>
+                        <p>resultados al terminar cada simulacro</p>
                     </div>
                 </div>
                 <div class="stat-item">
@@ -75,18 +75,18 @@ requerirSesion('Estudiante');
         <div class="features-grid">
             <div class="feature-card">
                 <div class="feature-icon"><i class="fa-solid fa-globe"></i></div>
-                <h3>Simulacros reales</h3>
-                <p>Practica con preguntas actualizadas del examen Saber 11° y examen UNAL.</p>
+                <h3>Simulacros tipo examen</h3>
+                <p>Practica por sesiones y con temporizador, como en el examen Saber 11° y el examen UNAL.</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon"><i class="fa-solid fa-chart-column"></i></div>
                 <h3>Resultados detallados</h3>
-                <p>Obtén análisis por desempeño y nivel de dificultad.</p>
+                <p>Conoce tu puntaje y tu desempeño en cada área al terminar.</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon"><i class="fa-solid fa-book-bookmark"></i></div>
                 <h3>Aprende y mejora</h3>
-                <p>Explicaciones claras para que entiendas tus errores y sigas avanzando.</p>
+                <p>Revisa cada pregunta: ve cuál marcaste, cuál era la correcta y reporta cualquier duda.</p>
             </div>
             <div class="feature-card-3">
                 <div class="feature-icon"><i class="fa-regular fa-clock"></i></div>
@@ -129,8 +129,8 @@ requerirSesion('Estudiante');
                     </a>
                     <span class="step-number">3</span>
                 </div>
-                <h3>Responde y aprende</h3>
-                <p>Resuelve las preguntas y recibe retroalimentación inmediata.</p>
+                <h3>Responde con calma</h3>
+                <p>Resuelve las preguntas con temporizador; tus respuestas se guardan solas.</p>
             </div>
             <div class="step-line"></div>
             <div class="step-item">

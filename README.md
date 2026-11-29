@@ -1,241 +1,194 @@
-# 🧠 SaberWeb
+# SaberWeb
 
-**SaberWeb** es una aplicación web para la realización de **simulacros tipo ICFES y UNAL**, desarrollada como proyecto académico para el **SENA**.
+**SaberWeb** es una aplicación web para practicar con **simulacros tipo ICFES (Saber 11.°) y UNAL**, desarrollada como proyecto académico para el **SENA**.
 
-La plataforma busca ofrecer una experiencia similar a un examen real, permitiendo a los estudiantes realizar simulacros completos de manera continua, responder preguntas, consultar sus resultados e historial y reportar errores o sugerencias.
+La plataforma ofrece una experiencia parecida a un examen real: el estudiante presenta simulacros por sesiones y con temporizador, consulta su puntaje y su desempeño por área, revisa sus respuestas y reporta errores o sugerencias. El administrador crea y publica los simulacros.
+
+> SaberWeb es una plataforma independiente: **no está afiliada al Icfes ni a la Universidad Nacional** y sus simulacros no son exámenes oficiales.
 
 ---
 
-## 🚀 Características
+##  Características
 
-### 👨‍🎓 Estudiantes
+###  Estudiantes
 
 * Registro e inicio de sesión.
-* Consulta y edición del perfil.
-* Visualización de simulacros disponibles.
-* Realización de simulacros con límite de tiempo.
-* Examen realizado de manera continua.
-* Visualización del área correspondiente a cada pregunta.
-* Registro de respuestas.
-* Consulta de resultados.
-* Historial de simulacros realizados.
-* Notificaciones.
-* Reporte de errores en preguntas.
-* Envío de sugerencias.
+* Consulta y edición del perfil (cambiar la contraseña exige la actual) y eliminación de la cuenta.
+* Listado de simulacros publicados.
+* Examen con **temporizador**, una pregunta a la vez, área visible y navegador de preguntas.
+* Las respuestas se **guardan automáticamente** y el intento se puede retomar si se sale.
+* Resultado con puntaje, correctas, incorrectas y desempeño por área.
+* **Revisión pregunta por pregunta** (qué marcó y cuál era la correcta) con filtros.
+* **Historial** de intentos con estadísticas y gráfica de evolución.
+* **Reportes** de errores o dudas sobre una pregunta y **sugerencias** generales.
+* **Notificaciones** (respuesta a reportes y nuevos simulacros).
 
-### 👨‍💼 Administrador
+###  Administrador
 
-* Gestión de simulacros.
-* Creación y edición de simulacros.
-* Creación y edición de preguntas.
-* Gestión de opciones de respuesta.
-* Definición de respuestas correctas.
-* Publicación de simulacros.
-* Gestión de reportes y sugerencias de estudiantes.
+* Crear, editar y eliminar simulacros (pruebas) y sus sesiones, con su duración.
+* Crear, editar y eliminar preguntas con opciones de la A a la E y la respuesta correcta.
+* Publicar y despublicar (el sistema valida que cada sesión tenga preguntas y que cada pregunta tenga una sola correcta).
+* Gestionar reportes y sugerencias: cambiar su estado y responder al estudiante.
+* Panel con resumen de la plataforma.
 
 ---
 
-## 📝 Simulacros
+##  Cómo funcionan los simulacros
 
-Los simulacros se realizan **de forma continua**, sin separar el examen en diferentes secciones por área, solo se separan por sesiones en caso del ICFES y todo seguido para el tipo UNAL.
-
-Cada pregunta contiene información sobre el área a la que pertenece, permitiendo mostrarla durante el examen.
-
-Por ejemplo:
+Una **prueba** (por ejemplo, "Simulacro ICFES 2026") se divide en **sesiones**, cada una con su duración. El ICFES se presenta en dos sesiones y el UNAL de corrido. Cada pregunta indica su área y se muestra durante el examen:
 
 ```text
-Pregunta 37 de 180
+Pregunta 37 de 90
 Área: Matemáticas
-
-¿Cuál de las siguientes opciones...?
-
-A. ...
-B. ...
-C. ...
-D. ...
 ```
 
-De esta manera, el estudiante mantiene la experiencia de un examen completo mientras puede identificar el área de cada pregunta.
+* El **tiempo lo controla el servidor**: recargar la página no reinicia el reloj y no se aceptan respuestas pasado el tiempo.
+* El **puntaje es el porcentaje de preguntas acertadas** (0 a 100). **No** equivale al puntaje oficial del ICFES. Las preguntas sin responder cuentan como incorrectas.
+* Las respuestas correctas nunca se envían al navegador mientras el examen está en curso.
 
 ---
 
-## 🛠️ Tecnologías
+##  Tecnologías
 
 | Tecnología | Uso                                        |
 | ---------- | ------------------------------------------ |
-| HTML5      | Estructura de la aplicación                |
-| CSS3       | Diseño y estilos                           |
-| JavaScript | Interactividad y funcionalidades dinámicas |
-| PHP        | Lógica del servidor                        |
+| HTML5      | Estructura de las páginas                  |
+| CSS3       | Diseño y estilos (responsive)              |
+| JavaScript | Temporizador, guardado y filtros           |
+| PHP 8      | Lógica del servidor (patrón MVC, PDO)      |
 | MySQL      | Base de datos                              |
-| phpMyAdmin | Administración de la base de datos         |
+| XAMPP      | Servidor local (Apache + MySQL + phpMyAdmin) |
 
 ---
 
-## 🗄️ Base de datos
-
-El proyecto utiliza una base de datos MySQL llamada:
-
-```text
-saberweb
-```
-
-Principales tablas:
-
-```text
-cuentas
-simulacros
-preguntas
-opciones_rta
-resultados
-respuestas_estudiante
-notificaciones
-reportes
-pruebas
-```
-
-### Relaciones principales
-
-```text
-cuentas
-   │
-   ├── resultados
-   │      └── respuestas_estudiante
-   │
-   ├── notificaciones
-   │
-   └── reportes
-          │
-          └── preguntas
-                 │
-                 └── opciones
-                 
-simulacros
-    │
-    └── preguntas
-```
-
----
-
-## 📂 Estructura del proyecto
+##  Estructura del proyecto
 
 ```text
 SaberWeb/
-│
-├── assets/
-│   ├── css/
-│   ├── js/
-│   └── img/
-│
-├── config/
-│   └── conexion.php
-│
-├── controllers/
-│
-├── models/
-│
-├── views/
-│   ├── inicio/
-│   ├── login/
-│   ├── registro/
-│   ├── estudiante/
-│   └── administrador/
-│
-├── index.php
+├── index.php                  # redirige a public/index.php
+├── app/
+│   ├── config/                # config.php (rutas, sesión, ayudantes) y database.php (conexión)
+│   ├── controllers/           # Auth, Estudiante, Admin, Simulacro, Reporte, Notificacion
+│   ├── models/                # Cuenta, Prueba, Simulacro, Pregunta, Opcion, Resultado,
+│   │                          # RespuestaEstudiante, Reporte, Notificacion
+│   └── views/
+│       ├── public/            # login, registro, información legal
+│       ├── estudiante/        # simulacros, examen, resultado, historial, perfil, reportar, notificaciones
+│       ├── admin/             # panel, simulacros, preguntas, reportes
+│       └── layouts/           # header, navbar, footer
+├── database/
+│   ├── saberweb.sql          # base de datos completa para instalar desde cero
+│   ├── migracion_dia1.sql    # solo para bases creadas con la versión antigua
+│   └── migracion_dia6.sql    # solo para bases creadas con la versión antigua
+├── public/
+│   ├── index.php              # página de inicio
+│   └── assets/                # css, js, img
 └── README.md
 ```
 
 ---
 
-## ⚙️ Instalación
+##  Base de datos
+
+Base de datos MySQL llamada `saberweb`. Tablas principales:
+
+| Tabla | Para qué sirve |
+| --- | --- |
+| `cuentas` | Estudiantes y administradores (contraseña cifrada con *hash*) |
+| `pruebas` | Examen completo: título, tipo (ICFES/UNAL), año y estado (Prueba/Publicado) |
+| `simulacro` | Cada sesión de una prueba, con su duración en minutos |
+| `preguntas` | Preguntas de una sesión, con su área |
+| `opciones_rta` | Opciones de respuesta (A a E) y cuál es la correcta |
+| `resultados` | Cada intento de un estudiante (En curso / Finalizado) con su puntaje |
+| `respuestas_estudiante` | La opción que marcó en cada pregunta (una por pregunta) |
+| `reportes` | Errores, dudas y sugerencias de los estudiantes |
+| `notificaciones` | Avisos para el estudiante |
+
+```text
+cuentas ─┬─ resultados ── respuestas_estudiante ── preguntas ── opciones_rta
+         ├─ reportes ───────────────────────────── preguntas
+         └─ notificaciones
+
+pruebas ── simulacro ── preguntas
+              └──────── resultados
+```
+
+---
+
+##  Instalación
 
 ### 1. Clonar el repositorio
 
 ```bash
-git clone URL_DEL_REPOSITORIO
+git clone https://github.com/YenCastro/SaberWeb.git
 ```
 
 ### 2. Ubicar el proyecto
 
-Si utilizas **XAMPP**, coloca el proyecto dentro de:
+Con **XAMPP**, copia la carpeta dentro de `C:\xampp\htdocs\`. El nombre de la carpeta puede ser cualquiera: las rutas se calculan solas.
 
-```text
-C:\xampp\htdocs\
-```
+### 3. Iniciar XAMPP
 
-### 3. Crear la base de datos
+Activa **Apache** y **MySQL** en el panel de XAMPP.
 
-Abre **phpMyAdmin** y crea la base de datos:
+### 4. Crear la base de datos
 
-```text
-saberweb
-```
+En `http://localhost/phpmyadmin`, pestaña **Importar**, elige `database/saberweb.sql` y pulsa **Importar**. El archivo crea la base `saberweb` con la estructura completa, dos cuentas de demostración y un simulacro de ejemplo.
 
-Después ejecuta el script SQL incluido en el proyecto.
+### 5. Revisar la conexión
 
-### 4. Configurar la conexión
-
-Edita:
-
-```text
-config/conexion.php
-```
-
-y establece los datos correspondientes a tu servidor MySQL.
-
-### 5. Iniciar XAMPP
-
-Activa:
-
-* Apache
-* MySQL
+Abre `app/config/database.php`. Por defecto usa `root` sin contraseña (lo normal en XAMPP). Si tu MySQL usa otros datos, cámbialos ahí.
 
 ### 6. Abrir el proyecto
 
-En el navegador:
-
 ```text
-http://localhost/SaberWeb/
+http://localhost/<nombre-de-la-carpeta>/
 ```
 
----
-
-## 🔐 Roles
-
-El sistema cuenta con dos roles:
-
-* **Estudiante:** puede realizar y consultar simulacros.
-* **Administrador:** gestiona simulacros, preguntas, respuestas y reportes.
-
-Los usuarios que visitan la plataforma sin registrarse **no constituyen un rol de la base de datos**.
 
 ---
 
-## 📌 Estado del proyecto
+##  Cuentas de demostración
 
-🚧 **En desarrollo**
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Administrador | `admin@saberweb.com` | `Admin1234` |
+| Estudiante | `estudiante@saberweb.com` | `Estudiante1234` |
 
-Actualmente se encuentra en proceso de construcción e implementación de sus diferentes funcionalidades.
-
-### Próximas funcionalidades
-
-* [ ] Gestión de sesiones y roles.
-* [ ] Perfil del estudiante.
-* [ ] Gestión de simulacros.
-* [ ] Realización del examen.
-* [ ] Temporizador.
-* [ ] Registro de respuestas.
-* [ ] Cálculo de resultados.
-* [ ] Historial.
-* [ ] Notificaciones.
-* [ ] Sistema de reportes.
-* [ ] Panel de administración.
-* [ ] Diseño responsive.
-* [ ] Pruebas y optimización.
+Son solo para pruebas: cámbialas o elimínalas si publicas el proyecto. Las contraseñas nuevas deben tener mínimo 8 caracteres, una mayúscula y un número.
 
 ---
 
-## 👨‍💻 Autora
+##  Seguridad
+
+* Contraseñas guardadas con `password_hash` (bcrypt).
+* Consultas con **PDO y sentencias preparadas** (contra inyección SQL).
+* Todo texto se escapa al mostrarlo (contra XSS).
+* **Token CSRF** en todos los formularios que modifican datos.
+* Control de acceso por rol en cada página y acción.
+* Sesión: cookie `HttpOnly` y `SameSite`, nuevo identificador al iniciar sesión y límite de intentos de acceso fallidos.
+* Cambiar la contraseña o eliminar la cuenta exige confirmar con la contraseña.
+* Las carpetas internas (`app/config`, `app/models`, `database`) están bloqueadas desde el navegador.
+
+---
+
+##  Fuente de las preguntas
+
+Cada simulacro indica en su descripción de dónde provienen sus preguntas. Las del simulacro de demostración fueron escritas para este proyecto. Si se usa material de práctica del Icfes, se cita como fuente y se emplea con fines académicos y sin ánimo de lucro.
+
+---
+
+##  Mejoras futuras
+
+* Imágenes, tablas y gráficas en las preguntas (hoy solo texto).
+* Explicación de cada respuesta en la revisión.
+* Importar preguntas masivamente desde Excel/CSV.
+* Reordenar preguntas y recuperar la contraseña por correo.
+* Puntaje por áreas con la escala oficial del ICFES.
+
+---
+
+##  Autora
 
 **Alexandra Castro**
 
@@ -243,4 +196,4 @@ Proyecto académico desarrollado para el **SENA**.
 
 ---
 
-> 📚 **SaberWeb** — Practica, prepárate y mejora tus resultados.
+>  **SaberWeb** — Practica, prepárate y mejora tus resultados.

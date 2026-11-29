@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../config/config.php'; ?>
 <!DOCTYPE html>
 <html lang="es">
 
@@ -58,12 +59,15 @@
                             if ($_GET['error'] === 'autenticacion_fallida') echo "Error en la autenticación. Correo o contraseña incorrectos.";
                             if ($_GET['error'] === 'campos_vacios') echo "Por favor llena todos los campos.";
                             if ($_GET['error'] === 'acceso_requerido') echo "Debes iniciar sesión para acceder a esa página.";
+                            if ($_GET['error'] === 'sesion_expirada') echo "Tu sesión expiró. Inténtalo de nuevo.";
+                            if ($_GET['error'] === 'demasiados_intentos') echo "Demasiados intentos fallidos. Espera 5 minutos e inténtalo otra vez.";
                         ?>
                     </div>
                 <?php endif; ?>
 
                 <!-- APUNTA AL CONTROLADOR MEDIANTE POST -->
                 <form class="auth-form" action="../../controllers/AuthController.php?action=login" method="POST">
+                    <?php echo csrf_campo(); ?>
                     <div class="form-group">
                         <label for="email">Correo Electrónico</label>
                         <div class="input-wrapper">

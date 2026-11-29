@@ -144,3 +144,64 @@
     right: -10px;
     margin-left: 0;
 }
+
+/* ---------- Menú en celulares y tabletas ---------- */
+.nav-toggle {
+    display: none;
+    background: none;
+    border: 1.5px solid var(--azul-principal);
+    color: var(--azul-principal);
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+@media (max-width: 980px) {
+    .navbar {
+        flex-wrap: wrap;
+        padding: 0.8rem 1rem;
+        row-gap: 0.4rem;
+    }
+    .logo-img { height: 46px; }
+
+    .nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: auto;
+    }
+
+    /* El menú queda oculto hasta pulsar el botón */
+    .nav-links,
+    .auth-buttons {
+        display: none;
+        width: 100%;
+    }
+    .navbar.abierto .nav-links {
+        display: flex;
+        flex-direction: column;
+        padding: 0.4rem 0;
+    }
+    .navbar.abierto .auth-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        padding: 0.6rem 0 0.4rem;
+        border-top: 1px solid var(--gris-borde);
+    }
+
+    .nav-links a {
+        display: block;
+        margin: 0;
+        padding: 0.8rem 0.2rem;
+        border-bottom: 1px solid var(--gris-borde);
+    }
+    .nav-links a:hover,
+    .nav-links a.active {
+        padding-bottom: 0.8rem;
+        border-bottom: 1px solid var(--azul-principal);
+    }
+    .navbar-bell .nav-badge { right: -6px; }
+}
